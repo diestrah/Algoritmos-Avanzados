@@ -5,6 +5,7 @@
 using namespace std;
 
 #define PROB_MUTAR 0.1
+#define PUNTO_CORTE 0.5
 
 void imprimirIndividuo(const vector<int>& individuo) {
     for (int i = 0; i < individuo.size(); i++)
@@ -13,32 +14,42 @@ void imprimirIndividuo(const vector<int>& individuo) {
 }
 
 void mutarIndividuo(vector<int>& hijo) {
-    for (int i = 0; i < hijo.size(); i++) {
-        // Si estamos dentro del cuantil para la mutacion, invertimos el gen
-        if (rand() % 100 < PROB_MUTAR * 100) {
-            hijo[i] = !hijo[i];
-        }
+    // Si hay una probabilidad para mutar...
+    if (rand() % 100 < PROB_MUTAR * 100) {
+        // altera un bit en (0; hijo.size()-1)
+        int i = rand() % hijo.size();
+        hijo[i] = !hijo[i];
     }
 }
 
-// Genera dos hijos intercambiando los segmentos finales de los padres
+void invertirIndividuo(vector<int>& individuo) {
+    // Invertimos todos los bits del individuo
+    for (int i = 0; i < individuo.size(); i++) {
+        individuo[i] = !individuo[i];
+    }
+}
+
+// Genera un hijo intercambiando los segmentos finales de los padres
 vector<int> cruceDeUnPunto(const vector<int>& padre,
                            const vector<int>& madre) {
-    int cantidadGenes = (int)padre.size();
-    // El corte deja al menos un gen a cada lado
-    int puntoDeCorte = 1 + rand() % (cantidadGenes - 1);
+    // Calculamos el punto de corte
+    int puntoDeCorte = (int)(PUNTO_CORTE * padre.size());
     cout << "Punto de corte: " << puntoDeCorte << endl;
 
     vector<int> hijo;
-    for (int i = 0; i < puntoDeCorte; i++)
+    // Llenamos la primera mitad del hijo con los genes del padre
+    for (int i = 0; i < puntoDeCorte; i++) {
         hijo.push_back(padre[i]);
-    for (int i = puntoDeCorte; i < madre.size(); i++)
+    }
+    // Lenamos la otra mitad del hijo con los genes de la madre
+    for (int i = puntoDeCorte; i < madre.size(); i++) {
         hijo.push_back(madre[i]);
+    }
 
     return hijo;
 }
 
-// Genera dos hijos eligiendo el origen de cada gen aleatoriamente
+// Genera un hijo eligiendo el origen de cada gen aleatoriamente
 vector<int> cruceUniforme(const vector<int>& padre,
                           const vector<int>& madre) {
     vector<int> hijo;
@@ -74,6 +85,7 @@ int main() {
     cout << "\nDespues de mutar:" << endl;
     imprimirIndividuo(hijo);
 
+
     // Cruce uniforme
     cout << "\nCruce uniforme:" << endl;
     hijo = cruceUniforme(padre, madre);
@@ -83,6 +95,17 @@ int main() {
 
     mutarIndividuo(hijo);
     cout << "\nDespues de mutar:" << endl;
+    imprimirIndividuo(hijo);
+
+
+    // Ver inversión
+    cout << "\nEjemplo de inversion:" << endl;
+    hijo = cruceDeUnPunto(padre, madre);
+    cout << "\nAntes de invertir:" << endl;
+    imprimirIndividuo(hijo);
+
+    invertirIndividuo(hijo);
+    cout << "\nDespues de invertir:" << endl;
     imprimirIndividuo(hijo);
 
     return 0;

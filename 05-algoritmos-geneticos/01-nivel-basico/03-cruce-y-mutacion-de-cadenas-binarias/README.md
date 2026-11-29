@@ -1,20 +1,28 @@
-# 🧬 Cruce y Mutación de Cadenas Binarias
+# 🔀 Cruce, Mutación e Inversión de Cadenas Binarias
 
 🟢 **Dificultad:** Básica · 🧠 **Técnica:** Operadores genéticos · 📐 **Representación:** Vectores binarios
 
 ## 📝 Enunciado
 
-Una vez seleccionados los padres, un algoritmo genético puede combinar sus genes para producir hijos y modificar algunos genes para introducir diversidad.
-
 Dados dos cromosomas binarios de igual longitud, implementa los siguientes operadores:
 
-- **Cruce de un punto:** elige aleatoriamente un punto de corte y genera un hijo con el segmento inicial del padre y el segmento final de la madre.
+- **Cruce de un punto:** genera un hijo con el segmento inicial del padre y el segmento final de la madre. El corte se determina mediante una proporción de la longitud del cromosoma.
 - **Cruce uniforme:** genera un hijo eligiendo aleatoriamente, para cada posición, si hereda el gen del padre o de la madre.
-- **Mutación de bits:** recorre un cromosoma e invierte cada gen con una probabilidad determinada.
+- **Mutación:** recorre un cromosoma y niega cada bit con una probabilidad determinada.
+- **Inversión:** siguiendo la definición utilizada en el curso, niega todos los bits del cromosoma: cambia cada `0` por `1` y cada `1` por `0`.
 
-Aplica cada tipo de cruce por separado sobre los **mismos padres**. Cada llamada debe realizar el cruce y devolver un único hijo. Después, aplica la mutación al hijo obtenido.
+Aplica cada tipo de cruce por separado sobre los **mismos padres**. Después, aplica la mutación al hijo obtenido en cada caso.
 
-El programa debe mostrar los padres y, para cada tipo de cruce, el hijo antes y después de mutar. Para el cruce de un punto, muestra también el punto de corte utilizado.
+Para demostrar la inversión, genera otro hijo mediante cruce de un punto y aplica la inversión sin mutarlo previamente.
+
+El programa debe mostrar:
+
+- Los padres utilizados.
+- El punto de corte del cruce de un punto.
+- El hijo de cada cruce antes y después de mutar.
+- El cromosoma antes y después de aplicar la inversión.
+
+**Nota:** Esta es una **práctica aislada de operadores**. No se requiere validar aberraciones; esa validación se integrará en el ejercicio 4.
 
 ## 🧪 Ejemplo de ejecución
 
@@ -25,17 +33,17 @@ Padre: 1 1 0 0 1 0
 Madre: 0 0 1 1 0 1
 ```
 
-Con `PROB_MUTAR = 0.1`, una posible salida es:
+Con `PUNTO_CORTE = 0.5` y `PROB_MUTAR = 0.1`, una posible salida es:
 
 ```text
 Cruce de un punto:
-Punto de corte: 2
+Punto de corte: 3
 
 Antes de mutar:
-1 1 1 1 0 1
+1 1 0 1 0 1
 
 Despues de mutar:
-1 1 1 0 0 1
+1 1 0 0 0 1
 
 Cruce uniforme:
 
@@ -44,51 +52,81 @@ Antes de mutar:
 
 Despues de mutar:
 1 0 0 1 1 1
+
+Ejemplo de inversion:
+Punto de corte: 3
+
+Antes de invertir:
+1 1 0 1 0 1
+
+Despues de invertir:
+0 0 1 0 1 0
 ```
 
-Un punto de corte igual a `2` significa que los primeros dos genes se toman del padre y los restantes de la madre.
+Los resultados de la mutación y del cruce uniforme pueden variar según la semilla y las elecciones aleatorias.
 
-Los resultados pueden variar según la semilla y las elecciones aleatorias. La mutación puede cambiar varios genes, uno solo o ninguno.
+El cruce de un punto produce el mismo hijo mientras se mantengan los padres y la proporción de corte.
 
 ## 🚧 Restricciones y suposiciones
 
 - Los padres tienen la misma longitud y contienen únicamente valores `0` o `1`.
 - La cantidad de genes es mayor o igual que dos.
-- Puedes definir los padres directamente en el programa para facilitar las pruebas.
-- Los operadores no deben modificar los cromosomas originales de los padres.
+- Puedes definir los padres directamente en el programa.
+- Los operadores aplicados a los hijos no deben modificar los padres originales.
 - Cada llamada a una función de cruce devuelve exactamente un hijo con la misma longitud que sus padres.
-- Siempre se aplica el cruce: en este ejercicio no se utiliza una probabilidad para decidir si ocurre.
-- El hijo puede coincidir con alguno de los padres; no se exige que sea diferente.
-- `PROB_MUTAR` pertenece al intervalo `[0, 1]`.
-- Para los sorteos con `rand() % 100`, utiliza probabilidades expresables en pasos de `0.01`.
+- Siempre se aplica el cruce: no se utiliza una probabilidad para decidir si ocurre.
+- El hijo puede coincidir con alguno de los padres.
+- Se permiten cromosomas formados únicamente por ceros en esta práctica.
 
-### 🧩 Cruce de un punto
+### 🔀 Cruce de un punto
 
-- El punto de corte se elige uniformemente entre `1` y `cantidadGenes - 1`, inclusive.
-- El hijo recibe los genes anteriores al corte del padre y los genes desde el corte de la madre.
+Calcula el punto de corte mediante:
 
-### 🎲 Cruce uniforme
+```text
+puntoDeCorte = entero(PUNTO_CORTE × cantidadGenes)
+```
+
+La conversión a entero trunca la parte decimal.
+
+- `PUNTO_CORTE` representa una proporción de la longitud, no una probabilidad de cruce.
+- Elige una proporción que produzca un corte entre `1` y `cantidadGenes - 1`, inclusive.
+- El hijo recibe las posiciones anteriores al corte del padre y las posiciones desde el corte de la madre.
+- Con seis genes y `PUNTO_CORTE = 0.5`, recibe tres genes de cada padre.
+- Con una cantidad impar de genes, los segmentos pueden tener longitudes diferentes.
+
+### 🧩 Cruce uniforme
 
 - Para cada posición, elige con probabilidad `0.5` si el hijo recibe el gen del padre o de la madre.
 - Realiza una decisión nueva para cada posición.
-- Esta probabilidad determina el origen de cada gen; el operador de cruce siempre se aplica.
+- No se exige heredar exactamente la mitad de los genes de cada padre.
 
-### 🔄 Mutación
+### 🧬 Mutación
 
-- Evalúa cada gen del hijo de manera independiente.
-- Si un gen muta, cambia `0` por `1` o `1` por `0`.
-- Con probabilidad `0`, ningún gen cambia.
-- Con probabilidad `1`, todos los genes se invierten.
-- Una probabilidad de `0.1` no obliga a modificar exactamente el 10 % de los genes.
+- `PROB_MUTAR` pertenece al intervalo `[0, 1]`.
+- Realiza una única decisión de mutación por hijo.
+- Si ocurre la mutación, elige aleatoriamente una posición y niega ese bit: cambia `0` por `1` o `1` por `0`.
+- Cada hijo cambia como máximo un bit.
+- Con probabilidad `0`, ningún bit cambia.
+- Con probabilidad `1`, cambia exactamente un bit.
+- Si utilizas sorteos con `rand() % 100`, trabaja con probabilidades en pasos de `0.01`.
+### 🔄 Inversión
+
+- Recorre el cromosoma y niega todos sus bits.
+- No cambies el orden de las posiciones.
+- Aplica siempre el operador en la demostración; no necesitas una probabilidad de inversión.
+- La inversión conserva la longitud y la representación binaria.
+
+En esta práctica, la diferencia entre mutación e inversión es que la mutación decide aleatoriamente (o se especifican) 
+qué bits modifica, mientras que la inversión modifica todos.
 
 ### 🛠️ Organización
 
-- Implementa funciones separadas para el cruce de un punto, el cruce uniforme y la mutación.
+- Implementa funciones separadas para el cruce de un punto, el cruce uniforme, la mutación y la inversión.
 - Reutiliza la función de impresión de individuos.
-- Mantén la impresión separada de la mutación.
 - Inicializa la semilla aleatoria una sola vez al comenzar el programa.
-- En este ejercicio no se aplican selección de padres, reemplazo ni evolución por generaciones.
+- En este ejercicio no se aplican selección de padres, evaluación de fitness, validación de aberraciones, eliminación 
+- de clones ni reemplazo generacional.
 
-Los operadores introducen nuevas combinaciones, pero **no garantizan que el hijo tenga mejor fitness que sus padres**.
+Los operadores generan nuevas combinaciones, pero **no garantizan mejorar la calidad de una solución**.
 
 ⬅️ [Volver al nivel básico](..)

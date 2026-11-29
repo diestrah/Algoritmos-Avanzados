@@ -5,13 +5,27 @@
 using namespace std;
 
 #define CANT_GENES 6
-#define INDIVIDUOS 5
+#define TAM_POBLACION 5
+
+
+int calcularFitness(const vector<int>& individuo) {
+    int fitness = 0;
+    for (int i = 0; i < individuo.size(); i++) {
+        fitness += individuo[i];
+    }
+    return fitness;
+}
+
+
+bool esAberracion(const vector<int>& individuo){
+    int fitness = calcularFitness(individuo);
+    return fitness == 0;
+}
 
 vector<vector<int>> generarPoblacion() {
     vector<vector<int>> poblacion;
-    srand(time(nullptr));
 
-    for (int i = 0; i < INDIVIDUOS; i++) {
+    while (poblacion.size() < TAM_POBLACION) {
         vector<int> individuo(CANT_GENES);
 
         // Generamos individuo
@@ -19,8 +33,11 @@ vector<vector<int>> generarPoblacion() {
             individuo[j] = rand() % 2;
         }
 
-        // Agregamos el nuevo individuo a la poblacion
-        poblacion.push_back(individuo);
+        // Verificamos que sea un individuo válido
+        if (!esAberracion(individuo)){
+            // Agregamos el nuevo individuo a la poblacion
+            poblacion.push_back(individuo);
+        }
     }
 
     return poblacion;
@@ -30,14 +47,6 @@ void imprimirIndividuo(const vector<int>& individuo) {
     for (int i = 0; i < individuo.size(); i++) {
         cout << individuo[i] << " ";
     }
-}
-
-int calcularFitness(const vector<int>& individuo) {
-    int fitness = 0;
-    for (int i = 0; i < individuo.size(); i++) {
-        fitness += individuo[i];
-    }
-    return fitness;
 }
 
 void imprimirPoblacion(const vector<vector<int>>& poblacion) {
@@ -68,6 +77,8 @@ void imprimirMejorIndividuo(const vector<vector<int>>& poblacion) {
 }
 
 int main() {
+    srand(time(nullptr));
+    
     vector<vector<int>> poblacion = generarPoblacion();
 
     cout << "Poblacion inicial: " << endl;

@@ -6,8 +6,8 @@ Este repositorio reúne ejercicios del curso de Algoritmos Avanzados, organizado
 
 ## 📚 Temario
 
-| # | Tema | ¿De qué trata? | Estado |
-|---|------|----------------|--------|
+| # | Tema | ¿De qué trata? | 
+|---|------|----------------|
 | 1 | [🔙 Backtracking](01-backtracking) | Construir la solución paso a paso y deshacer decisiones cuando un camino no funciona. |
 | 2 | [🧩 Programación Dinámica](02-programacion-dinamica) | Resolver subproblemas que se repiten y guardar sus resultados para no recalcularlos. |
 | 3 | [🧭 Heurísticas](03-heuristicas) | Reglas prácticas que encuentran buenas soluciones rápidamente, sin garantizar la óptima.|

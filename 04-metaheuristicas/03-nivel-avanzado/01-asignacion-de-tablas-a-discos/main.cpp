@@ -156,7 +156,7 @@ void imprimir(const Asignacion& asignacion) {
     cout << "Iteraciones: " << ITERACIONES << endl;
 
     for (int i = 0; i < asignacion.discos.size(); i++) {
-        cout << "\nDisco " << i + 1 << ":" << endl;
+        cout << "\nDisco    " << i + 1 << ":" << endl;
         cout << "Tablas asignadas: [";
         for (int j = 0; j < asignacion.discos[i].tablasAsignadas.size(); j++) {
             if (j != 0) cout << ", ";

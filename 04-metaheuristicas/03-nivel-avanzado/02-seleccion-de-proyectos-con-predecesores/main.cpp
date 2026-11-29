@@ -31,38 +31,90 @@ void calcularGananciaPorCosto(vector<Proyecto>& proyectos) {
     }
 }
 
+bool cumplePredecesores(const Proyecto& proyecto, const Seleccion& seleccion) {
+    const vector<int>& seleccionados = seleccion.proyectosSeleccionados;
+
+    for (int predecesor : proyecto.predecesores) {
+        if (find(seleccionados.begin(), seleccionados.end(),
+                 predecesor) == seleccionados.end()) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+
 vector<int> construirRCL(const vector<Proyecto>& proyectos,
                          const vector<bool>& estados,
-                         const vector<int> predecesores) {
-    int minimo = INT_MAX;
-    int maximo = INT_MIN;
+                         const Seleccion& seleccion) {
+    double beta = INT_MIN;
+    double tau = INT_MAX;
+    vector<int> candidatosIniciales;
+
     for (int i = 0; i < proyectos.size(); i++) {
-        if (!estados[i])
+        if (!estados[i] &&
+            cumplePredecesores(proyectos[i], seleccion) &&
+            seleccion.presupuestoRestante >= proyectos[i].costo) {
+            beta = max(beta, proyectos[i].gananciaPorCosto);
+            tau = min(tau, proyectos[i].gananciaPorCosto);
+            candidatosIniciales.push_back(i);
+        }
     }
-    vector<int> rcl;
+
+    double umbral = beta - ALFA * (beta - tau);
+    vector<int> rcl; // Vector que almacenará los candidatos finales
+
+    for (int i = 0; i < candidatosIniciales.size(); i++) {
+        int indiceProyecto = candidatosIniciales[i];
+
+        // Filtramos los candidatos que estén dentro del umbral
+        if (umbral <= proyectos[indiceProyecto].gananciaPorCosto) {
+            rcl.push_back(indiceProyecto);
+        }
+    }
+
     return rcl;
 }
 
-Seleccion generarSeleccion(const vector<Proyecto>& proyectos) {
+Seleccion construirSeleccion(const vector<Proyecto>& proyectos) {
     vector<bool> estados(proyectos.size(), false);
     Seleccion seleccion{{}, 0, 0, PRESUPUESTO};
+
     for (int i = 0; i < proyectos.size(); i++) {
+        vector<int> rcl = construirRCL(proyectos, estados, seleccion);
+        if (rcl.empty()) break;
+
+        int posRCL = rand() % rcl.size();
+        int indiceProyecto = rcl[posRCL];
+
+        const Proyecto& proyecto = proyectos[indiceProyecto];
+        estados[indiceProyecto] = true;
+
+        // Actualizamos los valores de la seleccion
+        seleccion.proyectosSeleccionados.push_back(indiceProyecto + 1);
+        seleccion.presupuestoRestante -= proyecto.costo;
+        seleccion.costoTotal += proyecto.costo;
+        seleccion.gananciaTotal += proyecto.ganancia;
     }
+
     return seleccion;
 }
 
-Seleccion mejorSeleccionDeProyectos(const vector<Proyecto>& proyectos) {
+Seleccion buscarMejorSeleccion(const vector<Proyecto>& proyectos) {
     Seleccion mejorSeleccion;
     mejorSeleccion.gananciaTotal = INT_MIN;
 
     for (int i = 0; i < ITERACIONES; i++) {
-        Seleccion seleccion = generarSeleccion(proyectos);
+        Seleccion seleccion = construirSeleccion(proyectos);
         if (mejorSeleccion.gananciaTotal < seleccion.gananciaTotal) {
             mejorSeleccion = seleccion;
         }
     }
+
     return mejorSeleccion;
 }
+
 
 void imprimir(const Seleccion& seleccion) {
     cout << "Presupuesto inicial: " << PRESUPUESTO << endl;
@@ -92,6 +144,9 @@ int main() {
     };
     calcularGananciaPorCosto(proyectos);
     srand(time(nullptr));
+
+    Seleccion seleccion = buscarMejorSeleccion(proyectos);
+    imprimir(seleccion);
 
     return 0;
 }

@@ -1,6 +1,7 @@
 #include <iostream>
 #include <vector>
 #include <ctime>
+#include <cmath>
 #include <cstdlib>
 using namespace std;
 
@@ -33,7 +34,7 @@ void invertirIndividuo(vector<int>& individuo) {
 vector<int> cruceDeUnPunto(const vector<int>& padre,
                            const vector<int>& madre) {
     // Calculamos el punto de corte
-    int puntoDeCorte = (int)(PUNTO_CORTE * padre.size());
+    int puntoDeCorte = (int)round(PUNTO_CORTE * padre.size());
     cout << "Punto de corte: " << puntoDeCorte << endl;
 
     vector<int> hijo;

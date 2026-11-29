@@ -83,7 +83,7 @@ El cruce de un punto produce el mismo hijo mientras se mantengan los padres y la
 Calcula el punto de corte mediante:
 
 ```text
-puntoDeCorte = entero(PUNTO_CORTE × cantidadGenes)
+puntoDeCorte = (int)round(PUNTO_CORTE × cantidadGenes)
 ```
 
 La conversión a entero trunca la parte decimal.

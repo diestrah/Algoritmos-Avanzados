@@ -1,29 +1,34 @@
-#include <iostream>
-#include <vector>
 #include <algorithm>
-#include <ctime>
+#include <iostream>
 #include <cstdlib>
+#include <vector>
+#include <ctime>
 #include <cmath>
 using namespace std;
 
 #define CANT_GENES 8
-#define INDIVIDUOS 6
+#define TAM_POBLACION 6
 #define GENERACIONES 5
 #define TASA_SELECCION 0.8
 #define PROB_MUTAR 0.1
+#define PUNTO_CORTE 0.5
+
+int calcularFitness(const vector<int>& individuo) {
+    int fitness = 0;
+    for (int gen : individuo) fitness += gen;
+    return fitness;
+}
 
 // Un cromosoma binario es una aberracion si no contiene ningun uno
 bool esAberracion(const vector<int>& individuo) {
-    for (int gen : individuo) {
-        if (gen == 1) return false;
-    }
-    return true;
+    int fitness = calcularFitness(individuo);
+    return fitness == 0;
 }
 
 vector<vector<int>> generarPoblacionInicial() {
     vector<vector<int>> poblacion;
 
-    while (poblacion.size() < INDIVIDUOS) {
+    while (poblacion.size() < TAM_POBLACION) {
         vector<int> individuo(CANT_GENES);
 
         for (int j = 0; j < CANT_GENES; j++) {
@@ -38,12 +43,6 @@ vector<vector<int>> generarPoblacionInicial() {
     return poblacion;
 }
 
-int calcularFitness(const vector<int>& individuo) {
-    int fitness = 0;
-    for (int gen : individuo) fitness += gen;
-    return fitness;
-}
-
 vector<int> calcularFitnessAcumulados(const vector<vector<int>>& poblacion) {
     vector<int> fitnessAcumulados;
     int acumulado = 0;
@@ -56,8 +55,8 @@ vector<int> calcularFitnessAcumulados(const vector<vector<int>>& poblacion) {
     return fitnessAcumulados;
 }
 
+// Seleccionamos padres con seleccion por ruleta.
 vector<vector<int>> seleccionarPadres(const vector<vector<int>>& poblacion) {
-
     vector<int> fitnessAcumulados = calcularFitnessAcumulados(poblacion);
     int fitnessTotal = fitnessAcumulados.back();
     int cantidadPadres = (int)round(poblacion.size() * TASA_SELECCION);
@@ -82,22 +81,23 @@ vector<vector<int>> seleccionarPadres(const vector<vector<int>>& poblacion) {
 vector<int> cruzarDeUnPunto(const vector<int>& padre,
                             const vector<int>& madre) {
     int cantidadGenes = (int)padre.size();
-    int puntoDeCorte = 1 + rand() % (cantidadGenes - 1);
+    int puntoDeCorte = (int)round(PUNTO_CORTE * padre.size());
 
     vector<int> hijo;
-    for (int i = 0; i < puntoDeCorte; i++)
+    for (int i = 0; i < puntoDeCorte; i++) {
         hijo.push_back(padre[i]);
-    for (int i = puntoDeCorte; i < cantidadGenes; i++)
+    }
+    for (int i = puntoDeCorte; i < cantidadGenes; i++) {
         hijo.push_back(madre[i]);
+    }
 
     return hijo;
 }
 
 void mutarIndividuo(vector<int>& individuo) {
-    for (int i = 0; i < individuo.size(); i++) {
-        if (rand() % 100 < PROB_MUTAR * 100) {
-            individuo[i] = !individuo[i];
-        }
+    if (rand() % 100 < PROB_MUTAR * 100) {
+        int i = rand() % individuo.size();
+        individuo[i] = !individuo[i];
     }
 }
 
@@ -127,8 +127,8 @@ void seleccionarSupervivientes(vector<vector<int>>& poblacion) {
              return calcularFitness(a) > calcularFitness(b);
          });
 
-    if (poblacion.size() > INDIVIDUOS) {
-        poblacion.erase(poblacion.begin() + INDIVIDUOS, poblacion.end());
+    if (poblacion.size() > TAM_POBLACION) {
+        poblacion.erase(poblacion.begin() + TAM_POBLACION, poblacion.end());
     }
 }
 

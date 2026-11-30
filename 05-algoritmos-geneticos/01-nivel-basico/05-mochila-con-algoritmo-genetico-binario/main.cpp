@@ -11,7 +11,8 @@ using namespace std;
 #define TAM_POBLACION 6
 #define TASA_SELECCION 0.8
 #define GENERACIONES 20
-#define PROB_MUTAR 0.1
+#define TASA_MUTACION 0.1
+#define PUNTO_CORTE 0.5
 #define CAPACIDAD 15
 
 struct Objeto{
@@ -39,7 +40,7 @@ bool esAberracion(const vector<int>& individuo,
 void mataclon(vector<vector<int>>& poblacion) {
     map<vector<int>, bool> individuosUnicos;
 
-    for (auto& individuo : poblacion) {
+    for (const auto& individuo : poblacion) {
         individuosUnicos[individuo] = true;
     }
 
@@ -76,9 +77,9 @@ int calcularFitness(const vector<int>& individuo,
     return fitness;
 }
 
-
-vector<int> generarFitnessAcumulados(const vector<vector<int>>& poblacion,
-                                     const vector<Objeto>& objetos) {
+vector<int> generarFitnessAcumulados(
+    const vector<vector<int>>& poblacion,
+    const vector<Objeto>& objetos) {
     vector<int> fitnessAcumulados(poblacion.size());
     int acumulado = 0;
     for (int i = 0; i < poblacion.size(); i++) {
@@ -88,15 +89,15 @@ vector<int> generarFitnessAcumulados(const vector<vector<int>>& poblacion,
     return fitnessAcumulados;
 }
 
-vector<vector<int>> seleccionarPadres(const vector<vector<int>>& poblacion,
-                                      const vector<int>& fitnessAcumulados) {
+vector<vector<int>> seleccionarPadres(
+    const vector<vector<int>>& poblacion,
+    const vector<int>& fitnessAcumulados) {
     vector<vector<int>> padres;
     int cantPadres = (int)round(poblacion.size() * TASA_SELECCION);
 
     for (int i = 0; i < cantPadres; i++) {
         int ticket = rand() % fitnessAcumulados.back();
         int indice = 0;
-
         while (ticket >= fitnessAcumulados[indice]) {
             indice++;
         }
@@ -106,17 +107,9 @@ vector<vector<int>> seleccionarPadres(const vector<vector<int>>& poblacion,
     return padres;
 }
 
-void mutar(vector<int>& individuo) {
-    for (int i = 0; i < individuo.size(); i++) {
-        if (rand() % 100 < PROB_MUTAR * 100) {
-            individuo[i] = !individuo[i];
-        }
-    }
-}
-
 vector<int> crearHijo(const vector<int>& padre,
                       const vector<int>& madre) {
-    int puntoCorte = 1 + rand() % (padre.size() - 1);
+    int puntoCorte = (int)round(PUNTO_CORTE * padre.size());
     vector<int> hijo(padre.size());
 
     for (int i = 0; i < puntoCorte; i++)
@@ -133,12 +126,35 @@ void casamiento(vector<vector<int>>& poblacion,
     for (int i = 0; i < padres.size(); i++) {
         for (int j = 0; j < padres.size(); j++) {
             if (i != j) {
-                vector<int> hijo = crearHijo(padres[i], padres[j]);
-                mutar(hijo);
+                vector<int> hijo =
+                    crearHijo(padres[i], padres[j]);
+
                 if (!esAberracion(hijo, objetos)) {
                     poblacion.push_back(hijo);
                 }
             }
+        }
+    }
+}
+
+
+void mutar(vector<int>& individuo) {
+    int cantidadMutaciones = (int)round(individuo.size() * TASA_MUTACION);
+    for (int i = 0; i < cantidadMutaciones; i++) {
+        int posicion = rand() % individuo.size();
+        individuo[posicion] = !individuo[posicion];
+    }
+}
+
+void mutacion(vector<vector<int>>& poblacion,
+              const vector<vector<int>>& padres,
+              const vector<Objeto>& objetos) {
+    for (const vector<int>& padre : padres) {
+        vector<int> individuoMutado = padre;
+        mutar(individuoMutado);
+
+        if (!esAberracion(individuoMutado, objetos)) {
+            poblacion.push_back(individuoMutado);
         }
     }
 }
@@ -160,7 +176,8 @@ void regenerarPoblacion(vector<vector<int>>& poblacion,
          });
 
     if (poblacion.size() > TAM_POBLACION) {
-        poblacion.erase(poblacion.begin() + TAM_POBLACION, poblacion.end());
+        poblacion.erase(poblacion.begin() + TAM_POBLACION,
+                        poblacion.end());
     }
 }
 
@@ -177,7 +194,6 @@ void imprimirMejorIndividuo(const vector<Objeto>& objetos,
     cout << "\nCapacidad restante: " << CAPACIDAD - peso << endl;
 }
 
-
 int main() {
     const vector<Objeto> objetos{
         {2, 6}, {3, 8}, {4, 9},
@@ -186,12 +202,18 @@ int main() {
 
     srand(time(nullptr));
     vector<vector<int>> poblacion = generarPoblacion(objetos);
+    regenerarPoblacion(poblacion, objetos);
+
+    cout << right << "Generacion  0" << " | Mejor beneficio: "
+        << calcularFitness(poblacion.front(), objetos) << endl;
 
     for (int i = 1; i <= GENERACIONES; i++) {
         vector<int> fAcumulados = generarFitnessAcumulados(poblacion, objetos);
         vector<vector<int>> padres = seleccionarPadres(poblacion, fAcumulados);
         casamiento(poblacion, padres, objetos);
+        mutacion(poblacion, padres, objetos);
         regenerarPoblacion(poblacion, objetos);
+
         cout << right << "Generacion " << setw(2) << i << " | Mejor beneficio: "
             << calcularFitness(poblacion.front(), objetos) << endl;
     }

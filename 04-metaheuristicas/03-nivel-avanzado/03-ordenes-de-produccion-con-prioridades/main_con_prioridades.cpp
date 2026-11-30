@@ -1,3 +1,9 @@
+/*
+ *  NOTA:
+ *  Lo unico diferente en el código es que se agregó el modulo
+ *  "calcularPrioridad(.., ..)" y la validación extra en  generarRCL.
+ */
+
 #include <iostream>
 #include <vector>
 #include <algorithm>
@@ -71,6 +77,9 @@ void imprimir(const Solucion& solucion) {
     cout << "\nTiempo para completar todas las ordenes: " << solucion.tiempoMaximo << " min" << endl;
 }
 
+/*-----------------------------------------------------------------------*/
+/* Módulo que se agregó para validar la prioridad */
+/*-----------------------------------------------------------------------*/
 int calcularPrioridad(const vector<Orden>& ordenes,
                       const vector<bool>& estados) {
     int prioridad = INT_MAX;
@@ -83,6 +92,8 @@ int calcularPrioridad(const vector<Orden>& ordenes,
     return prioridad;
 }
 
+/*-----------------------------------------------------------------------*/
+
 
 vector<int> generarRCL(const vector<Orden>& ordenes,
                        const vector<bool>& estados) {
@@ -92,7 +103,7 @@ vector<int> generarRCL(const vector<Orden>& ordenes,
     int prioridad = calcularPrioridad(ordenes, estados);
 
     for (int i = 0; i < ordenes.size(); i++) {
-        if (!estados[i] && prioridad == ordenes[i].prioridad) {
+        if (!estados[i] && prioridad == ordenes[i].prioridad) { // solo varia esta linea
             beta = max(beta, ordenes[i].cantBotellas);
             tau = min(tau, ordenes[i].cantBotellas);
             candidatosIniciales.push_back(i);

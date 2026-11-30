@@ -18,15 +18,21 @@ struct Orden{
 };
 
 struct LineaProduccion{
-    int llenadora = 0;
-    int gasificadora = 0;
-    int tapadora = 0;
-    int etiquetadora = 0;
-    vector<int> tiempos;
+    double llenadora = 0.0;
+    double gasificadora = 0.0;
+    double tapadora = 0.0;
+    double etiquetadora = 0.0;
+    vector<double> tiempos;
     vector<char> ordenes;
 };
 
-void imprimirTiempos(const vector<int>& lista) {
+struct Solucion{
+    vector<LineaProduccion> lineas;
+    vector<char> ordenSeleccion;
+    double tiempoMaximo;
+};
+
+void imprimirTiempos(const vector<double>& lista) {
     for (int i = 0; i < lista.size(); i++) {
         if (i > 0) cout << ", ";
         cout << lista[i];
@@ -40,14 +46,17 @@ void imprimirNombres(const vector<char>& lista) {
     }
 }
 
-void imprimir(const vector<LineaProduccion>& asignaciones) {
-    cout << "Variante: con prioridades" << endl;
+void imprimir(const Solucion& solucion) {
+    const auto& asignaciones = solucion.lineas;
+    cout << "Variante: sin prioridades" << endl;
     cout << "Lineas de produccion: " << LINEAS_DE_PRODUCCION << endl;
     cout << "Alfa: " << ALFA << endl;
     cout << "Iteraciones: " << ITERACIONES << endl;
 
-    cout << "\nOrden de seleccion: ";
-    int tiempoTotal = INT_MIN;
+    cout << "\nOrden de seleccion: [";
+    imprimirNombres(solucion.ordenSeleccion);
+    cout << "]\n";
+
     for (int i = 0; i < LINEAS_DE_PRODUCCION; i++) {
         cout << "\nLinea: " << i + 1 << ":" << endl;
         cout << "Ordenes: [";
@@ -56,11 +65,10 @@ void imprimir(const vector<LineaProduccion>& asignaciones) {
         cout << "Finalizacion de cada orden: [";
         imprimirTiempos(asignaciones[i].tiempos);
         cout << "] min" << endl;
-        int tiempo = asignaciones[i].etiquetadora;
-        cout << "Tiempo de finalizacion: " << tiempo << " min" << endl;
-        tiempoTotal = max(tiempoTotal, tiempo);
+        cout << "Tiempo de finalizacion: " << asignaciones[i].etiquetadora << " min" << endl;
     }
-    cout << "\nTiempo para completar todas las ordenes: " << tiempoTotal << " min" << endl;
+
+    cout << "\nTiempo para completar todas las ordenes: " << solucion.tiempoMaximo << " min" << endl;
 }
 
 vector<int> generarRCL(const vector<Orden>& ordenes,
@@ -100,17 +108,17 @@ void actualizarProduccion(LineaProduccion& programacion,
     programacion.gasificadora = cantBotellas +
         max(programacion.gasificadora, programacion.llenadora);
 
-    programacion.tapadora = (int)round(cantBotellas * 1.5) +
+    programacion.tapadora = cantBotellas * 1.5 +
         max(programacion.tapadora, programacion.gasificadora);
 
-    programacion.etiquetadora = (int)round(cantBotellas * 1.5) +
+    programacion.etiquetadora = cantBotellas * 1.5 +
         max(programacion.etiquetadora, programacion.tapadora);
 
     programacion.tiempos.push_back(programacion.etiquetadora);
     programacion.ordenes.push_back(ordenSeleccionada.nombre);
 }
 
-int seleccionarMenorLineaProduccion(vector<LineaProduccion>& asignaciones) {
+LineaProduccion& seleccionarMenorLineaProduccion(vector<LineaProduccion>& asignaciones) {
     int indice = 0;
 
     for (int i = 0; i < asignaciones.size(); i++) {
@@ -120,54 +128,47 @@ int seleccionarMenorLineaProduccion(vector<LineaProduccion>& asignaciones) {
         }
     }
 
-    return indice;
+    return asignaciones[indice];
 }
 
-
-vector<LineaProduccion> construir(const vector<Orden>& ordenes) {
+Solucion construir(const vector<Orden>& ordenes) {
     vector<LineaProduccion> asignaciones(LINEAS_DE_PRODUCCION);
+    vector<char> ordenAsignaciones;
     vector<bool> estados(ordenes.size(), false);
+    double tiempoMax = 0.0;
 
     for (int i = 0; i < ordenes.size(); i++) {
         vector<int> rcl = generarRCL(ordenes, estados);
         if (rcl.empty()) break;
 
-        int indiceProgramacion = seleccionarMenorLineaProduccion(asignaciones);
+        LineaProduccion& programacion = seleccionarMenorLineaProduccion(asignaciones);
 
         int posRCL = rand() % rcl.size();
         int indiceOrden = rcl[posRCL];
 
         const Orden& ordenSeleccionada = ordenes[indiceOrden];
-        actualizarProduccion(asignaciones[indiceProgramacion], ordenSeleccionada);
+        actualizarProduccion(programacion, ordenSeleccionada);
+        ordenAsignaciones.push_back(ordenes[indiceOrden].nombre);
+        tiempoMax = max(tiempoMax, programacion.etiquetadora);
         estados[indiceOrden] = true;
     }
 
-    return asignaciones;
+    return {asignaciones, ordenAsignaciones, tiempoMax};
 }
 
-int calcularTiempoMaximo(const vector<LineaProduccion>& produccion) {
-    int tiempoMax = INT_MIN;
-    for (const auto& linea : produccion) {
-        tiempoMax = max(tiempoMax, linea.etiquetadora);
-    }
-    return tiempoMax;
-}
-
-vector<LineaProduccion> buscarMejorAsignacion(const vector<Orden>& ordenes) {
-    int tiempoMin = INT_MAX;
-    vector<LineaProduccion> asignacion(LINEAS_DE_PRODUCCION);
+Solucion buscarMejorAsignacion(const vector<Orden>& ordenes) {
+    Solucion mejorSolucion;
+    mejorSolucion.tiempoMaximo = INT_MAX;
 
     for (int i = 0; i < ITERACIONES; i++) {
-        vector<LineaProduccion> produccion = construir(ordenes);
-        int tiempoMaximo = calcularTiempoMaximo(produccion);
+        Solucion candidata = construir(ordenes);
 
-        if (tiempoMin > tiempoMaximo) {
-            tiempoMin = tiempoMaximo;
-            asignacion = produccion;
+        if (mejorSolucion.tiempoMaximo > candidata.tiempoMaximo) {
+            mejorSolucion = candidata;
         }
     }
 
-    return asignacion;
+    return mejorSolucion;
 }
 
 int main() {
@@ -183,8 +184,8 @@ int main() {
     };
     srand(time(nullptr));
 
-    vector<LineaProduccion> asignaciones = buscarMejorAsignacion(ordenes);
-    imprimir(asignaciones);
+    Solucion solucion = buscarMejorAsignacion(ordenes);
+    imprimir(solucion);
 
     return 0;
 }

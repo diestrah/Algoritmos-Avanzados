@@ -22,6 +22,7 @@ Al finalizar este nivel deberías poder:
 3. [Asignación de tareas a máquinas](03-asignacion-de-tareas-a-maquinas)
 4. [Asignación de servicios con límite de costo](04-asignacion-de-servicios-con-limite-de-costo)
 5. [Ruta de entregas con ganancias](05-ruta-de-entregas-con-ganancias)
+6. [Empaquetamiento bidimensional](06-empaquetamiento-bidimensional)
 
 
 ## ↔️ Navegación

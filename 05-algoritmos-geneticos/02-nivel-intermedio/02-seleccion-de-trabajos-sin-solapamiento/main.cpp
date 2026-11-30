@@ -1,4 +1,5 @@
 #include <iostream>
+#include <iomanip>
 #include <algorithm>
 #include <vector>
 #include <map>
@@ -18,20 +19,22 @@ struct Tarea{
     int beneficio;
 };
 
-bool esAberracion(const vector<Tarea>& activos,
+bool esAberracion(const vector<Tarea>& tareas,
                   const vector<int>& individuo) {
-    int solapamientos = 0;
     for (int i = 0; i < individuo.size(); i++) {
-        for (int j = 0; j < individuo.size(); j++) {
-            if (i != j && individuo[i] && individuo[j]) {
-                if (activos[i].horaInicio < activos[j].horaInicio &&
-                    activos[j].horaInicio < activos[i].horaFin) {
-                    solapamientos++;
-                }
+        if (!individuo[i]) continue;
+
+        for (int j = i + 1; j < individuo.size(); j++) {
+            // Si existe un solapamiento, es aberracion
+            if (individuo[j] &&
+                tareas[i].horaInicio < tareas[j].horaInicio &&
+                tareas[j].horaInicio < tareas[i].horaFin) {
+                return true;
             }
         }
     }
-    return solapamientos != 0;
+
+    return false;
 }
 
 void mataclon(vector<vector<int>>& poblacion) {
@@ -104,6 +107,7 @@ vector<vector<int>> seleccionarPadres(const vector<vector<int>>& poblacion,
     return padres;
 }
 
+// Utilizamos el metodo de cruce uniforme
 vector<int> generarHijo(const vector<int>& padre,
                         const vector<int>& madre) {
     vector<int> hijo(padre.size());
@@ -113,30 +117,39 @@ vector<int> generarHijo(const vector<int>& padre,
     return hijo;
 }
 
-
-void mutar(vector<int>& individuo) {
-    if (rand() % 100 < PROB_MUTACION * 100) {
-        // Seleccionamos un gen al azar
-        int indiceGen = rand() % individuo.size();
-        individuo[indiceGen] = !individuo[indiceGen];
-    }
-}
-
-void casamiento(const vector<Tarea>& activos,
+void casamiento(const vector<Tarea>& tareas,
                 vector<vector<int>>& poblacion,
                 const vector<vector<int>>& padres) {
     for (int i = 0; i < padres.size(); i++) {
         for (int j = 0; j < padres.size(); j++) {
             if (i != j) {
                 vector<int> hijo = generarHijo(padres[i], padres[j]);
-                mutar(hijo);
-                if (!esAberracion(activos, hijo)) {
+
+                if (!esAberracion(tareas, hijo)) {
                     poblacion.push_back(hijo);
                 }
             }
         }
     }
 }
+
+void mutacion(const vector<Tarea>& tareas,
+              vector<vector<int>>& poblacion,
+              vector<vector<int>> padres) {
+    int cantMutaciones = (int)round(PROB_MUTACION * tareas.size());
+
+    for (auto& padre : padres) {
+        for (int i = 0; i < cantMutaciones; i++) {
+            int gen = rand() % tareas.size();
+            padre[gen] = !padre[gen];
+        }
+
+        if (!esAberracion(tareas, padre)) {
+            poblacion.push_back(padre);
+        }
+    }
+}
+
 
 void regenerarPoblacion(const vector<Tarea>& activos,
                         vector<vector<int>>& poblacion) {
@@ -150,32 +163,47 @@ void regenerarPoblacion(const vector<Tarea>& activos,
          });
 
     if (poblacion.size() > TAM_POBLACION) {
-        poblacion.erase(poblacion.begin() + TAM_POBLACION, poblacion.end());
+        poblacion.erase(poblacion.begin() + TAM_POBLACION,
+                        poblacion.end());
     }
 }
 
-void imprimirPortafolio(const vector<Tarea>& activos,
-                        const vector<int>& individuo) {
+void imprimir(const vector<Tarea>& tareas,
+              const vector<int>& individuo) {
     cout << "Mejor cromosoma encontrado: ";
     for (int gen : individuo) cout << gen << " ";
-    cout << "\nActivos seleccionados: ";
-    for (int i = 0; i < individuo.size(); i++)
-        if (individuo[i]) cout << i + 1 << " ";
-    cout << "Fitness: " << calcularFitness(activos, individuo) << endl;
+
+    cout << "\n\nTareas seleccionadas: " << endl;
+    int cantTareas = 0;
+    for (int i = 0; i < individuo.size(); i++) {
+        if (individuo[i]) {
+            cout << right << "J" << i + 1 << " | Inicio: " << tareas[i].horaInicio
+                << " | Fin: " << setw(2) << tareas[i].horaFin << endl;
+            cantTareas++;
+        }
+    }
+
+    cout << "\nCantidad de tareas: " << cantTareas << endl;
+    cout << "Beneficio total: " << calcularFitness(tareas, individuo) << endl;
 }
 
-void seleccionarPortafolio(const vector<Tarea>& tareas) {
+void seleccionarTareas(const vector<Tarea>& tareas) {
     srand(time(nullptr));
     vector<vector<int>> poblacion = generarPoblacion(tareas);
 
     for (int i = 0; i < GENERACIONES; i++) {
-        vector<int> fitnessAcumulados = generarFitnessAcumulados(tareas, poblacion);
-        vector<vector<int>> padres = seleccionarPadres(poblacion, fitnessAcumulados);
+        vector<int> fitnessAcumulados =
+            generarFitnessAcumulados(tareas, poblacion);
+
+        vector<vector<int>> padres =
+            seleccionarPadres(poblacion, fitnessAcumulados);
+
         casamiento(tareas, poblacion, padres);
+        mutacion(tareas, poblacion, padres);
         regenerarPoblacion(tareas, poblacion);
     }
 
-    imprimirPortafolio(tareas, poblacion.front());
+    imprimir(tareas, poblacion.front());
 }
 
 
@@ -191,7 +219,7 @@ int main() {
         {9, 12, 30},
     };
 
-    seleccionarPortafolio(tareas);
+    seleccionarTareas(tareas);
 
     return 0;
 }

@@ -10,7 +10,8 @@ using namespace std;
 #define TAM_POBLACION 6
 #define GENERACIONES 100
 #define TASA_SELECCION 0.8
-#define PROB_MUTACION 0.1
+#define TASA_MUTACION 0.1
+#define PUNTO_CORTE 0.5
 #define PRESUPUESTO 300
 
 struct Activo{
@@ -114,20 +115,15 @@ vector<vector<int>> seleccionarPadres(const vector<vector<int>>& poblacion,
 
 vector<int> generarHijo(const vector<int>& padre,
                         const vector<int>& madre) {
+    int puntoDeCorte = (int)round(PUNTO_CORTE * padre.size());
     vector<int> hijo(padre.size());
-    for (int i = 0; i < padre.size(); i++) {
-        hijo[i] = rand() % 2 ? padre[i] : madre[i];
+    for (int i = 0; i < puntoDeCorte; i++) {
+        hijo[i] = padre[i];
+    }
+    for (int i = puntoDeCorte; i < madre.size(); i++) {
+        hijo[i] = madre[i];
     }
     return hijo;
-}
-
-
-void mutar(vector<int>& individuo) {
-    if (rand() % 100 < PROB_MUTACION * 100) {
-        // Seleccionamos un gen al azar
-        int indiceGen = rand() % individuo.size();
-        individuo[indiceGen] = !individuo[indiceGen];
-    }
 }
 
 void casamiento(const vector<Activo>& activos,
@@ -137,11 +133,27 @@ void casamiento(const vector<Activo>& activos,
         for (int j = 0; j < padres.size(); j++) {
             if (i != j) {
                 vector<int> hijo = generarHijo(padres[i], padres[j]);
-                mutar(hijo);
                 if (!esAberracion(activos, hijo)) {
                     poblacion.push_back(hijo);
                 }
             }
+        }
+    }
+}
+
+
+void mutacion(const vector<Activo>& activos,
+              vector<vector<int>>& poblacion,
+              vector<vector<int>> padres) {
+    int cantMutacion = (int)round(TASA_MUTACION * poblacion[0].size());
+
+    for (int i = 0; i < padres.size(); i++) {
+        for (int j = 0; j < cantMutacion; j++) {
+            int gen = rand() % padres[i].size();
+            padres[i][gen] = !padres[i][gen];
+        }
+        if (!esAberracion(activos, padres[i])) {
+            poblacion.push_back(padres[i]);
         }
     }
 }
@@ -163,7 +175,8 @@ void regenerarPoblacion(const vector<Activo>& activos,
          });
 
     if (poblacion.size() > TAM_POBLACION) {
-        poblacion.erase(poblacion.begin() + TAM_POBLACION, poblacion.end());
+        poblacion.erase(poblacion.begin() + TAM_POBLACION,
+                        poblacion.end());
     }
 }
 
@@ -194,6 +207,7 @@ void seleccionarPortafolio(const vector<Activo>& activos) {
         vector<int> fitnessAcumulados = generarFitnessAcumulados(activos, poblacion);
         vector<vector<int>> padres = seleccionarPadres(poblacion, fitnessAcumulados);
         casamiento(activos, poblacion, padres);
+        mutacion(activos, poblacion, padres);
         regenerarPoblacion(activos, poblacion);
     }
 

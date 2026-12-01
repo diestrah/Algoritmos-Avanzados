@@ -47,18 +47,18 @@ vector<Candidato> construirRCL(const vector<Agente>& agentes,
     vector<Candidato> candidatos;
     double tau = INT_MAX;
     double beta = INT_MIN;
-
-    for (int i = 0; i < agentes.size(); i++) {
-        for (int j = 0; j < individuo.size(); j++) {
+    
+    for (int iAgente = 0; iAgente < agentes.size(); iAgente++) {
+        for (int iAsignacion = 0; iAsignacion < individuo.size(); iAsignacion++) {
             // Una tarea asignada ya no puede ser candidata.
-            if (individuo[j] != 0) continue;
-            const Asignacion& asignacion = agentes[i].asignaciones[j];
+            if (individuo[iAsignacion] != 0) continue;
+            const Asignacion& asignacion = agentes[iAgente].asignaciones[iAsignacion];
 
-            if (asignacion.costo <= presupuestosRestantes[i]) {
+            if (asignacion.costo <= presupuestosRestantes[iAgente]) {
                 tau = min(tau, asignacion.gananciaPorCosto);
                 beta = max(beta, asignacion.gananciaPorCosto);
                 candidatos.push_back(
-                    {j, i, asignacion.gananciaPorCosto});
+                    {iAsignacion, iAgente, asignacion.gananciaPorCosto});
             }
         }
     }
@@ -323,10 +323,6 @@ int main() {
     vector<int> presupuestos{8, 7, 6};
 
     vector<vector<int>> poblacion = generarPoblacion(agentes, presupuestos);
-    if (poblacion.size() < TAM_POBLACION) {
-        cout << "No se pudo completar la poblacion inicial." << endl;
-        return 1;
-    }
 
     for (int i = 0; i < GENERACIONES; i++) {
         vector<vector<int>> padres = seleccionarPadres(agentes, poblacion);

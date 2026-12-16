@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 4.4)
+project(seleccion_de_proyectos_con_categorias_y_riesgo)
+
+set(CMAKE_CXX_STANDARD 20)
+
+add_executable(seleccion_de_proyectos_con_categorias_y_riesgo main.cpp)

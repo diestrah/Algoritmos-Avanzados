@@ -21,13 +21,15 @@ Al finalizar este nivel deberías poder:
 ## 📚 Ejercicios
 
 
-| Número| Ejercicio |Qué incorpora |
-|---|---|---|
-| 1 |[Población de cadenas binarias](01-poblacion-de-cadenas-binarias)| Generación, validación y evaluación de una población. |
-| 2 |[Selección de individuos por ruleta](02-seleccion-de-individuos-por-ruleta)| Selección de padres mediante ruleta por acumulados. |
-| 3 |[Cruce, mutación e inversión de cadenas binarias](03-cruce-y-mutacion-de-cadenas-binarias)| Práctica aislada de cruce, mutación e inversión. |
-| 4 |[Maximización de unos mediante evolución](04-maximizacion-de-unos-mediante-evolucion)| Evolución por generaciones con cruce y mutación independientes sobre los padres. |
-| 5 |[Mochila con algoritmo genético binario](05-mochila-con-algoritmo-genetico-binario)| Restricciones de capacidad, beneficios y eliminación de clones. |
+| # | Ejercicio | Habilidad nueva | Relacionado con |
+|---|-----------|-----------------|-----------------|
+| 1 | [🧬 Población de cadenas binarias](01-poblacion-de-cadenas-binarias) | Generar, validar y evaluar una población | Base de todas las preguntas de algoritmos genéticos (Lab 5 y Examen 2) |
+| 2 | [🎯 Selección de individuos por ruleta](02-seleccion-de-individuos-por-ruleta) | Seleccionar padres con ruleta por acumulados | Base de todas las preguntas de algoritmos genéticos (Lab 5 y Examen 2) |
+| 3 | [🔀 Cruce, mutación e inversión de cadenas binarias](03-cruce-y-mutacion-de-cadenas-binarias) | Aplicar los operadores genéticos por separado | Lab 2: 2018-2 (P2) |
+| 4 | [🧬 Maximización de unos mediante evolución](04-maximizacion-de-unos-mediante-evolucion) | Integrar el ciclo evolutivo por generaciones | Base de todas las preguntas de algoritmos genéticos (Lab 5 y Examen 2) |
+| 5 | [🎒 Mochila con algoritmo genético binario](05-mochila-con-algoritmo-genetico-binario) | Descartar aberraciones y eliminar clones | Lab 5: 2026-2 (P1); Examen 2: 2024-1 (P2) |
+
+> Los ciclos anteriores a 2024 corresponden al curso INF263 Algoritmia (en C, con otro temario).
 
 ## 🎡 Selección por ruleta
 

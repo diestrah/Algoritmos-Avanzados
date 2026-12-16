@@ -15,11 +15,18 @@ Al finalizar este nivel deberías poder:
 
 ## 📚 Ejercicios
 
-1. [Programación de tareas con ventanas de tiempo](01-programacion-de-tareas-con-ventanas-de-tiempo)
-2. [Asignación de tareas a agentes con presupuesto](02-asignacion-de-tareas-a-agentes-con-presupuesto)
-3. [Planificación de exámenes por franjas horarias](03-planificacion-de-examenes-por-franjas-horarias)
-4. [Corte de barras con prioridades de desperdicio](04-corte-de-barras-con-prioridades-de-desperdicio)
-5. [Rutas de reparto con múltiples vehículos](05-rutas-de-reparto-con-multiples-vehiculos)
+| # | Ejercicio | Habilidad nueva | Relacionado con |
+|---|-----------|-----------------|-----------------|
+| 2 | [💼 Asignación de tareas a agentes con presupuesto](02-asignacion-de-tareas-con-grasp) | Generar la población inicial con GRASP | Examen 2: 2025-1 (P2, P3) |
+
+🚧 **Próximamente:**
+
+| # | Ejercicio | Relacionado con |
+|---|-----------|-----------------|
+| 1 | Programación de tareas con ventanas de tiempo | Examen 2: 2024-2 (P2) |
+| 3 | Planificación de exámenes por franjas horarias | Examen 2: 2025-1 (P1) |
+| 4 | Corte de barras con prioridades de desperdicio | Examen 2: 2025-1 (P3) |
+| 5 | Rutas de reparto con múltiples vehículos | Lab 5: 2025-1 (P1); Examen 2: 2025-2 (P2) |
 
 ## 👀 Antes de comenzar
 

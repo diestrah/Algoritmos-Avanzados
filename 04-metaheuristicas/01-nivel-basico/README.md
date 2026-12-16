@@ -16,9 +16,11 @@ Al finalizar este nivel deberías poder:
 
 ## 📚 Ejercicios
 
-1. [Lista restringida de candidatos](01-lista-restringida-de-candidatos)
-2. [Viajante con construcción aleatorizada](02-viajante-con-construccion-aleatorizada)
-3. [Viajante con múltiples construcciones](03-viajante-con-multiples-construcciones)
+| # | Ejercicio | Habilidad nueva | Relacionado con |
+|---|-----------|-----------------|-----------------|
+| 1 | [🎯 Lista restringida de candidatos](01-lista-restringida-de-candidatos) | Construir la RCL con el parámetro `α` | Base de todas las preguntas GRASP (Lab 4 y Examen 2) |
+| 2 | [🧳 Viajante con construcción aleatorizada](02-viajante-con-construccion-aleatorizada) | Construir una solución completa con la RCL | Base del ejercicio 3 |
+| 3 | [🧳 Viajante con múltiples construcciones](03-viajante-con-multiples-construcciones) | Repetir construcciones y conservar la mejor | Examen 2: 2024-1 (P1); Lab 4: 2026-2 (P1) |
 
 ## 👀 Antes de avanzar
 

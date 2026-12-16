@@ -7,6 +7,6 @@
 | # | Ejercicio | Espacio | Dificultad |
 |---|-----------|---------|------------|
 | 1 | [🧮 Subset Sum con matriz](01-subset-sum-con-matriz) | O(n · objetivo) | 🟡 Intermedia |
-| 2 | [🪶 Subset Sum con espacio optimizado](02-subset-sum-con-array) | O(objetivo) | 🔴 Avanzada |
+| 2 | [🪶 Subset Sum con espacio optimizado](02-subset-sum-con-array) | O(objetivo) | 🟡 Intermedia |
 
 ⬅️ [Volver al índice](..)

@@ -1,6 +1,6 @@
 # 🦘 Subir Escaleras con Programación Dinámica (hasta k Pasos)
 
-🟡 **Dificultad:** Intermedia · 🧠 **Técnica:** Bottom-Up (tabla 1D) · ⏱️ **Tiempo:** O(n · k) · 💾 **Espacio:** O(n)
+🟢 **Dificultad:** Básica · 🧠 **Técnica:** Bottom-Up (tabla 1D) · ⏱️ **Tiempo:** O(n · k) · 💾 **Espacio:** O(n)
 
 ## 📝 Enunciado
 

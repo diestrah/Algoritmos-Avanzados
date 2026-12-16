@@ -7,6 +7,6 @@ Problemas de **conteo de caminos**, donde cada escalón depende de los anteriore
 | # | Ejercicio | Dificultad |
 |---|-----------|------------|
 | 1 | [👟 Subir escaleras (1 o 2 escalones)](01-subir-escaleras) | 🟢 Básica |
-| 2 | [🦘 Subir escaleras (hasta k escalones)](02-subir-escaleras-con-mas-pasos) | 🟡 Intermedia |
+| 2 | [🦘 Subir escaleras (hasta k escalones)](02-subir-escaleras-con-mas-pasos) | 🟢 Básica |
 
 ⬅️ [Volver al índice](..)

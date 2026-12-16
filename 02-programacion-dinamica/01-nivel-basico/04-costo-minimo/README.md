@@ -1,6 +1,6 @@
 # 🏷️ Costo Mínimo para Llegar al Último Escalón
 
-🟡 **Dificultad:** Intermedia · 🧠 **Técnica:** Bottom-Up (tabla 1D) · ⏱️ **Tiempo:** O(n) · 💾 **Espacio:** O(n)
+🟢 **Dificultad:** Básica · 🧠 **Técnica:** Bottom-Up (tabla 1D) · ⏱️ **Tiempo:** O(n) · 💾 **Espacio:** O(n)
 
 ## 📝 Enunciado
 

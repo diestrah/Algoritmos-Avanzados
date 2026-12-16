@@ -1,6 +1,6 @@
 # 🪶 Subset Sum con Espacio Optimizado
 
-🔴 **Dificultad:** Avanzada · 🧠 **Técnica:** Bottom-Up (arreglo 1D) · ⏱️ **Tiempo:** O(n · objetivo) · 💾 **Espacio:** O(objetivo)
+🟡 **Dificultad:** Intermedia · 🧠 **Técnica:** Bottom-Up (arreglo 1D) · ⏱️ **Tiempo:** O(n · objetivo) · 💾 **Espacio:** O(objetivo)
 
 ## 📝 Enunciado
 

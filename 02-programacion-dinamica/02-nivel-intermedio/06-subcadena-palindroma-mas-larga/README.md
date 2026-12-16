@@ -1,6 +1,6 @@
 # 🔤 Subcadena Palíndroma Más Larga
 
-🔴 **Dificultad:** Avanzada · 🧠 **Técnica:** Bottom-Up (matriz 2D) · ⏱️ **Tiempo:** O(n²) · 💾 **Espacio:** O(n²)
+🟡 **Dificultad:** Intermedia · 🧠 **Técnica:** Bottom-Up (matriz 2D) · ⏱️ **Tiempo:** O(n²) · 💾 **Espacio:** O(n²)
 
 ## 📝 Enunciado
 
